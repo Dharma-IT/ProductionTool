@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as XLSX from 'xlsx'
 import { readOrderCsvWorkbook } from '../services/orderCsvReader'
-import { loadHubSpotOrders } from '../services/hubspotOrders'
+import { loadReportsToolOrders } from '../services/reportsToolOrders'
 import { acceptPendingMedicalForm, loadOrdersHistory, loadPendingMedicalForms, reconcilePendingMedicalForms, saveOrdersHistory } from '../services/ordersHistory'
 import { formatOrderPurchaseDate } from '../services/orderDates'
 import { isOrderHistoryEligible } from '../services/orderHistoryEligibility'
@@ -12,7 +12,6 @@ import {
   buildStriveCsvLookup,
   enrichHubSpotOrders,
   enrichStriveOrderNumbers,
-  expandHubSpotOrderItems,
   findMedicalFormOrderWarnings,
   normalizeOrderStatus,
   normalizeOrderStatuses,
@@ -183,10 +182,11 @@ function Orders() {
   useEffect(() => {
     let active = true
 
-    loadHubSpotOrders(request.date)
+    loadReportsToolOrders(request.date)
       .then((report) => {
         if (!active) return
-        setRows(expandHubSpotOrderItems(report.rows ?? []))
+        setRows((report.rows ?? []).map(row => ({ ...row, clientName: row.quantity > 1 ? `${row.clientName} (${row.quantity})` : row.clientName })))
+        setError((report.warnings ?? []).map((warning) => `Deal ${warning.dealId}: ${warning.message}`).join(' '))
         setStatus('ready')
       })
       .catch((loadError) => {
@@ -562,7 +562,7 @@ function Orders() {
                 <h2 id="orders-reconciliation-title">Medical forms missing from fetched orders</h2>
                 <p>{activeView === 'history'
                   ? 'Saved warnings across all report dates, newest first.'
-                  : `Comparing medical forms completed on ${request.date} (UTC) in ${csvFileName} with HubSpot orders fetched for the same date.`}</p>
+                  : `Comparing medical forms completed on ${request.date} (UTC) in ${csvFileName} with Bigin orders fetched for the same date.`}</p>
               </div>
               <strong role="status">{visibleWarnings.length} to review</strong>
             </div>
@@ -622,7 +622,7 @@ function Orders() {
                   <td colSpan={visibleHeaders.length + (activeView === 'pending' ? 1 : 0)}>
                     {activeView === 'history'
                       ? historyStatus === 'loading' ? 'Loading saved orders...' : historyStatus === 'error' ? 'Could not load saved orders' : 'No historical data saved'
-                      : status === 'loading' ? 'Loading HubSpot orders…'
+                      : status === 'loading' ? 'Loading Bigin orders…'
                         : activeView === 'pending' ? 'No pending medical forms for this date' : 'No paid orders found for this date'}
                   </td>
                 </tr>

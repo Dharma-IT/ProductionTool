@@ -1,4 +1,5 @@
 import { readTikTokOrderId } from '../src/services/shopifyOrderTags.js'
+import { loadReportsToolOrders } from './reportsToolOrders.js'
 import { countCalendarDays, getNormalizedTrackingStatus, getTrackingScanCreatedAtMin, isTrackingRiskDate, isDeliveryRiskExcluded, maxRiskAgeDays, overdueDaysThreshold, reconcileDeliveredShipments } from '../src/services/trackingAnalytics.js'
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
@@ -3805,6 +3806,15 @@ const server = createServer(async (request, response) => {
       sendJson(request, response, 200, savedConfig, { 'Cache-Control': 'no-store' })
     } catch (error) {
       sendJson(request, response, 500, { message: error.message }, { 'Cache-Control': 'no-store' })
+    }
+    return
+  }
+
+  if (requestUrl.pathname === '/api/reports-tool/orders' && request.method === 'GET') {
+    try {
+      sendJson(request, response, 200, await loadReportsToolOrders(requestUrl.searchParams.get('date')), { 'Cache-Control': 'no-store' })
+    } catch (error) {
+      sendJson(request, response, 502, { message: error.message }, { 'Cache-Control': 'no-store' })
     }
     return
   }
