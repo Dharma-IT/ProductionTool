@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import * as XLSX from 'xlsx'
+import { readPaymentWorkbook } from '../services/paymentWorkbook'
 import { loadPaymentHistory, savePaymentHistory } from '../services/paymentHistory'
 import { auditShopifyPricing } from '../services/shopifyPricingAudit'
 import { verifyStripePayments } from '../services/stripePaymentVerification'
@@ -333,7 +334,7 @@ function HomeDashboard() {
 
     try {
       const fileBuffer = await file.arrayBuffer()
-      const workbook = XLSX.read(fileBuffer, { type: 'array', cellDates: true })
+      const workbook = readPaymentWorkbook(fileBuffer)
       const nextRecords = getRowsFromWorkbook(workbook)
 
       setRecords(nextRecords)
