@@ -185,7 +185,7 @@ function Orders() {
     loadReportsToolOrders(request.date)
       .then((report) => {
         if (!active) return
-        setRows((report.rows ?? []).map(row => ({ ...row, clientName: row.quantity > 1 ? `${row.clientName} (${row.quantity})` : row.clientName })))
+        setRows((report.rows ?? []).map(row => ({ ...row, language: 'Spanish', clientName: row.quantity > 1 ? `${row.clientName} (${row.quantity})` : row.clientName })))
         setError((report.warnings ?? []).map((warning) => `Deal ${warning.dealId}: ${warning.message}`).join(' '))
         setStatus('ready')
       })
